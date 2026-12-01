@@ -40,12 +40,20 @@
                     <input type="time" id="compareTime" value="00:00">
                 </div>
                 <div class="input-group">
-                    <label for="birthLat">Birth Latitude (Optional)</label>
-                    <input type="number" id="birthLat" step="0.0001" placeholder="17.3850" title="Latitude for Ascendant calculation (default: Hyderabad)">
+                    <label for="birthPlace">Birth Place (City, State, Country)</label>
+                    <input type="text" id="birthPlace" placeholder="e.g., Hyderabad, Telangana, India" autocomplete="on">
+                    <small>Enter place name - coordinates will be fetched automatically (defaults to Hyderabad, India)</small>
+                    <div id="placeSuggestions" class="place-suggestions" style="display: none;"></div>
                 </div>
-                <div class="input-group">
-                    <label for="birthLon">Birth Longitude (Optional)</label>
-                    <input type="number" id="birthLon" step="0.0001" placeholder="78.4867" title="Longitude for Ascendant calculation (default: Hyderabad)">
+                <div class="input-group coords-row" style="display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label for="birthLat">Latitude</label>
+                        <input type="number" id="birthLat" step="0.0001" placeholder="17.3850" readonly>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="birthLon">Longitude</label>
+                        <input type="number" id="birthLon" step="0.0001" placeholder="78.4867" readonly>
+                    </div>
                 </div>
                 <button class="btn-primary" id="calculateBtn">Calculate Age</button>
                 <button class="btn-secondary" id="resetBtn">Reset</button>
@@ -123,8 +131,11 @@
                             <li><strong>Time of Birth:</strong> Required for accurate Moon, Nakshatra, and Ascendant</li>
                             <li><strong>Birth Place (Lat/Lon):</strong> Optional - for accurate Ascendant (defaults to Hyderabad)</li>
                             <li><strong>Compare With:</strong> Optional - calculate age at a specific past/future date</li>
+                            <li><strong>Date of Birth:</strong> Select your birth date (required)</li>
+                            <li><strong>Time of Birth:</strong> Required for accurate Moon, Nakshatra, and Ascendant (enter in IST)</li>
+                            <li><strong>Birth Place:</strong> Enter city/place name - coordinates auto-fetched (defaults to Hyderabad, India)</li>
+                            <li><strong>Compare With:</strong> Optional - calculate age at a specific past/future date (enter in IST)</li>
                             <li><strong>Results include:</strong> Years, months, days, hours, minutes, seconds, <strong>Rasi (Moon Sign), Nakshatra with Pada, Lagnam (Ascendant), Muhurta</strong>, milestones, lucky colors, gemstones, and live counters</li>
-                        </ul>
                     </div>
                 </details>
             </section>
@@ -137,6 +148,62 @@
 
     <script src="script.js"></script>
     <script>
+        // Place geocoding using OpenStreetMap Nominatim API
+        const birthPlaceInput = document.getElementById('birthPlace');
+        const birthLatInput = document.getElementById('birthLat');
+        const birthLonInput = document.getElementById('birthLon');
+        const placeSuggestions = document.getElementById('placeSuggestions');
+        let debounceTimer = null;
+
+        birthPlaceInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            clearTimeout(debounceTimer);
+
+            if (query.length < 3) {
+                placeSuggestions.style.display = 'none';
+                return;
+            }
+
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1`);
+                    const data = await response.json();
+
+                    if (data.length > 0) {
+                        placeSuggestions.innerHTML = data.map(place =>
+                            `<div class="suggestion-item" data-lat="${place.lat}" data-lon="${place.lon}" style="padding: 10px; cursor: pointer; border-bottom: 1px solid #eee;">${place.display_name}</div>`
+                        ).join('');
+                        placeSuggestions.style.display = 'block';
+
+                        document.querySelectorAll('.suggestion-item').forEach(item => {
+                            item.addEventListener('click', function() {
+                                birthLatInput.value = this.dataset.lat;
+                                birthLonInput.value = this.dataset.lon;
+                                birthPlaceInput.value = this.textContent;
+                                placeSuggestions.style.display = 'none';
+                            });
+                        });
+                    } else {
+                        placeSuggestions.style.display = 'none';
+                    }
+                } catch (e) {
+                    console.error('Geocoding error:', e);
+                    placeSuggestions.style.display = 'none';
+                }
+            }, 300);
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.input-group')) {
+                placeSuggestions.style.display = 'none';
+            }
+        });
+
+        // Set default coordinates for Hyderabad
+        document.getElementById('birthLat').value = '17.3850';
+        document.getElementById('birthLon').value = '78.4867';
+
         // Register Service Worker for PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {

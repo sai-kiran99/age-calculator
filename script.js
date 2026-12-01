@@ -90,6 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+// IST (UTC+5:30) offset in minutes
+const IST_OFFSET = 330; // 5 hours 30 minutes = 330 minutes
+
 function calculateAge() {
     const birthDateStr = birthDateInput.value;
     if (!birthDateStr) { alert('Please select your date of birth'); return; }
@@ -100,26 +103,32 @@ function calculateAge() {
     const compareDateStr = compareDateInput.value || new Date().toISOString().split('T')[0];
     const compareTimeStr = compareTimeInput.value || '00:00';
 
-    const birthLocal = new Date(`${birthDateStr}T${birthTimeStr}`);
-    const compareLocal = new Date(`${compareDateStr}T${compareTimeStr}`);
+    // Parse input as IST and convert to UTC for calculations
+    const birthIST = new Date(`${birthDateStr}T${birthTimeStr}`);
+    const birthUTC = new Date(birthIST.getTime() - IST_OFFSET * 60000);
 
-    if (birthLocal > compareLocal) { alert('Birth date/time cannot be after compare date/time'); return; }
+    const compareIST = new Date(`${compareDateStr}T${compareTimeStr}`);
+    const compareUTC = new Date(compareIST.getTime() - IST_OFFSET * 60000);
+
+    // For display, keep local (IST) times
+    const birthLocal = birthIST;
+    const compareLocal = compareIST;
+
+    if (birthUTC > compareUTC) { alert('Birth date/time cannot be after compare date/time'); return; }
 
     counterIntervals.forEach(clearInterval);
     counterIntervals = [];
 
-    const ageData = calculateDetailedAge(birthLocal, compareLocal, lat, lon);
+    const ageData = calculateDetailedAge(birthLocal, compareLocal, lat, lon, birthUTC, compareUTC);
     displayResults(ageData);
     resultsSection.style.display = 'block';
     resultsSection.scrollIntoView({ behavior: 'smooth' });
-    startLiveCounters(new Date(birthLocal.getTime() - birthLocal.getTimezoneOffset() * 60000));
+    startLiveCounters(birthUTC);
 }
 
 // ========== DETAILED AGE CALCULATION ==========
-function calculateDetailedAge(birthLocal, compareLocal, lat, lon) {
-    // Convert to UTC for astronomical calculations
-    const birthUTC = new Date(birthLocal.getTime() - birthLocal.getTimezoneOffset() * 60000);
-    const compareUTC = new Date(compareLocal.getTime() - compareLocal.getTimezoneOffset() * 60000);
+function calculateDetailedAge(birthLocal, compareLocal, lat, lon, birthUTC, compareUTC) {
+    // Use provided UTC dates (already converted from IST in calculateAge)
 
     const diffMs = compareUTC - birthUTC;
 
@@ -398,6 +407,9 @@ function calculateMilestones(birthLocal, compareLocal) {
 function fmtDate(d) { return `${dayNames[d.getDay()]}, ${monthNames[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
 
 function displayResults(data) {
+    const birthLocal = data.birthLocal;
+    const compareLocal = data.compareLocal;
+
     primaryAgeEl.textContent = `${data.years} years, ${data.months} months, ${data.days} days`;
     ageBreakdownEl.innerHTML = `<span>${data.years} Years</span><span>${data.months} Months</span><span>${data.days} Days</span><span>${data.hours} Hours</span><span>${data.minutes} Minutes</span><span>${data.seconds} Seconds</span>`;
 
