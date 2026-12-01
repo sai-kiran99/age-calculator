@@ -39,6 +39,14 @@
                     <label for="compareTime">Time to Compare (Optional)</label>
                     <input type="time" id="compareTime" value="00:00">
                 </div>
+                <div class="input-group">
+                    <label for="birthLat">Birth Latitude (Optional)</label>
+                    <input type="number" id="birthLat" step="0.0001" placeholder="17.3850" title="Latitude for Ascendant calculation (default: Hyderabad)">
+                </div>
+                <div class="input-group">
+                    <label for="birthLon">Birth Longitude (Optional)</label>
+                    <input type="number" id="birthLon" step="0.0001" placeholder="78.4867" title="Longitude for Ascendant calculation (default: Hyderabad)">
+                </div>
                 <button class="btn-primary" id="calculateBtn">Calculate Age</button>
                 <button class="btn-secondary" id="resetBtn">Reset</button>
             </section>
@@ -64,6 +72,11 @@
                     <div class="result-card">
                         <h3>⭐ Nakshatra</h3>
                         <div class="detail-grid" id="nakshatraGrid"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>🕰️ Lagnam (Ascendant)</h3>
+                        <div class="detail-grid" id="ascendantGrid"></div>
                     </div>
 
                     <div class="result-card">
@@ -106,7 +119,11 @@
                             <li><strong>Date of Birth:</strong> Select your birth date (required)</li>
                             <li><strong>Time of Birth:</strong> Optional - for precise calculations down to the second</li>
                             <li><strong>Compare With:</strong> Optional - calculate age at a specific past/future date</li>
-                            <li><strong>Results include:</strong> Years, months, days, hours, minutes, seconds, day of week, <strong>Indian/Vedic Zodiac, Nakshatra, Muhurta</strong>, next birthday, milestones, lucky colors, gemstones, and live counters</li>
+                            <li><strong>Date of Birth:</strong> Select your birth date (required)</li>
+                            <li><strong>Time of Birth:</strong> Required for accurate Moon, Nakshatra, and Ascendant</li>
+                            <li><strong>Birth Place (Lat/Lon):</strong> Optional - for accurate Ascendant (defaults to Hyderabad)</li>
+                            <li><strong>Compare With:</strong> Optional - calculate age at a specific past/future date</li>
+                            <li><strong>Results include:</strong> Years, months, days, hours, minutes, seconds, <strong>Rasi (Moon Sign), Nakshatra with Pada, Lagnam (Ascendant), Muhurta</strong>, milestones, lucky colors, gemstones, and live counters</li>
                         </ul>
                     </div>
                 </details>
