@@ -115,6 +115,59 @@ function calculateAge() {
     startLiveCounters(new Date(birthLocal.getTime() - birthLocal.getTimezoneOffset() * 60000));
 }
 
+// ========== DETAILED AGE CALCULATION ==========
+function calculateDetailedAge(birthLocal, compareLocal, lat, lon) {
+    // Convert to UTC for astronomical calculations
+    const birthUTC = new Date(birthLocal.getTime() - birthLocal.getTimezoneOffset() * 60000);
+    const compareUTC = new Date(compareLocal.getTime() - compareLocal.getTimezoneOffset() * 60000);
+
+    const diffMs = compareUTC - birthUTC;
+
+    let years = compareUTC.getUTCFullYear() - birthUTC.getUTCFullYear();
+    let months = compareUTC.getUTCMonth() - birthUTC.getUTCMonth();
+    let days = compareUTC.getUTCDate() - birthUTC.getUTCDate();
+    let hours = compareUTC.getUTCHours() - birthUTC.getUTCHours();
+    let minutes = compareUTC.getUTCMinutes() - birthUTC.getUTCMinutes();
+    let seconds = compareUTC.getUTCSeconds() - birthUTC.getUTCSeconds();
+
+    if (seconds < 0) { seconds += 60; minutes--; }
+    if (minutes < 0) { minutes += 60; hours--; }
+    if (hours < 0) { hours += 24; days--; }
+    if (days < 0) {
+        const prevMonth = new Date(Date.UTC(compareUTC.getUTCFullYear(), compareUTC.getUTCMonth(), 0));
+        days += prevMonth.getUTCDate();
+        months--;
+    }
+    if (months < 0) { months += 12; years--; }
+
+    const totalDays = Math.floor((compareUTC - birthUTC) / 86400000);
+    const totalHours = Math.floor((compareUTC - birthUTC) / 3600000);
+    const totalMinutes = Math.floor((compareUTC - birthUTC) / 60000);
+    const totalSeconds = Math.floor((compareUTC - birthUTC) / 1000);
+    const totalWeeks = Math.floor(totalDays / 7);
+    const totalMonths = years * 12 + months;
+
+    // Astronomical calculations using UTC times
+    const rashi = getRashi(birthUTC);
+    const nakshatra = getNakshatra(birthUTC);
+    const ascendant = calculateAscendant(julianDay(birthUTC), lat, lon);
+    const muhurta = MUHURTAS[birthLocal.getHours() % 7]; // Muhurta uses LOCAL hour
+
+    const nextBirthday = getNextBirthday(birthLocal, compareLocal);
+    const milestones = calculateMilestones(birthLocal, compareLocal);
+
+    return {
+        years, months, days, hours, minutes, seconds,
+        totalDays, totalWeeks, totalMonths, totalHours, totalMinutes, totalSeconds,
+        birthDayOfWeek: dayNames[birthLocal.getDay()],
+        compareDayOfWeek: dayNames[compareLocal.getDay()],
+        rashi, nakshatra, ascendant, muhurta,
+        nextBirthday,
+        milestones,
+        birthLocal, compareLocal
+    };
+}
+
 // ========== ASTRONOMICAL CALCULATIONS (Swiss Ephemeris style) ==========
 
 function julianDay(dateUTC) {
