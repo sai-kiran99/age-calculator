@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator - Complete Vedic Astrology & Age Analysis</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AgeCalc">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
+    <link rel="icon" data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Age Calculator</h1>
+            <p class="subtitle">Complete Date, Time & Age Analysis with Vedic Astrology</p>
+        </header>
+
+        <main>
+            <section class="input-section">
+                <div class="input-group">
+                    <label for="birthDate">Date of Birth</label>
+                    <input type="date" id="birthDate" max="">
+                </div>
+                <div class="input-group">
+                    <label for="birthTime">Time of Birth (Optional)</label>
+                    <input type="time" id="birthTime" value="00:00">
+                </div>
+                <div class="input-group">
+                    <label for="compareDate">Compare With (Optional)</label>
+                    <input type="date" id="compareDate" value="">
+                    <small>Leave empty for current date/time</small>
+                </div>
+                <div class="input-group">
+                    <label for="compareTime">Time to Compare (Optional)</label>
+                    <input type="time" id="compareTime" value="00:00">
+                </div>
+                <button class="btn-primary" id="calculateBtn">Calculate Age</button>
+                <button class="btn-secondary" id="resetBtn">Reset</button>
+            </section>
+
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="result-card primary-age">
+                    <h2>🎂 Your Exact Age</h2>
+                    <div class="age-display" id="primaryAge">--</div>
+                    <div class="age-breakdown" id="ageBreakdown"></div>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-card">
+                        <h3>📊 Detailed Breakdown</h3>
+                        <div class="detail-grid" id="detailGrid"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>🕉️ Vedic Astrology</h3>
+                        <div class="detail-grid" id="vedicZodiacGrid"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>⭐ Nakshatra</h3>
+                        <div class="detail-grid" id="nakshatraGrid"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>📅 Date Information</h3>
+                        <div class="detail-grid" id="dateInfoGrid"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>⏰ Time Calculations</h3>
+                        <div class="detail-grid" id="timeCalcGrid"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>🎯 Milestones</h3>
+                        <div class="milestone-list" id="milestonesGrid"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>🌍 Time Zones & Calendar</h3>
+                        <div class="detail-grid" id="timezoneGrid"></div>
+                    </div>
+
+                    <div class="result-card">
+                        <h3>📅 Upcoming Events</h3>
+                        <div class="detail-grid" id="eventsGrid"></div>
+                    </div>
+                </div>
+
+                <div class="result-card live-counters">
+                    <h3>🔴 Live Counters</h3>
+                    <div class="counters-grid" id="countersGrid"></div>
+                </div>
+            </section>
+
+            <section class="info-section">
+                <details>
+                    <summary>ℹ️ How to Use This Calculator</summary>
+                    <div class="info-content">
+                        <ul>
+                            <li><strong>Date of Birth:</strong> Select your birth date (required)</li>
+                            <li><strong>Time of Birth:</strong> Optional - for precise calculations down to the second</li>
+                            <li><strong>Compare With:</strong> Optional - calculate age at a specific past/future date</li>
+                            <li><strong>Results include:</strong> Years, months, days, hours, minutes, seconds, day of week, <strong>Indian/Vedic Zodiac, Nakshatra, Muhurta</strong>, next birthday, milestones, lucky colors, gemstones, and live counters</li>
+                        </ul>
+                    </div>
+                </details>
+            </section>
+        </main>
+
+        <footer>
+            <p>Age Calculator v1.0 | Built with vanilla HTML, CSS & JavaScript</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Register Service Worker for PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('ServiceWorker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
