@@ -206,9 +206,6 @@ function moonCalculations(jd) {
 
     const eq_deg = eq / 3600.0;
 
-    // Moon's mean longitude
-    const L = (218.3164477 + 481267.88123421 * (jd - 2451545.0) / 36525.0) % 360;
-
     // Moon's true longitude (tropical)
     const moonTrueTropical = (L + eq + 360) % 360;
 
