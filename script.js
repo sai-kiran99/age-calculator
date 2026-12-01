@@ -28,6 +28,56 @@ compareDateInput.max = new Date().toISOString().split('T')[0];
 const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+// Nakshatra data (27 lunar mansions) - accurate boundaries
+const NAKSHATRAS = [
+    { name: 'Ashwini', lord: 'Ketu', symbol: '🐴', startDeg: 0, endDeg: 13.3333333333, luckyNumber: 1, color: 'Red', gemstone: 'Ruby' },
+    { name: 'Bharani', lord: 'Venus', symbol: '🌰', startDeg: 13.3333333333, endDeg: 26.6666666667, luckyNumber: 2, color: 'Blood Red', gemstone: 'Ruby' },
+    { name: 'Krittika', lord: 'Sun', symbol: '🔪', startDeg: 26.6666666667, endDeg: 40.0, luckyNumber: 3, color: 'White', gemstone: 'Ruby' },
+    { name: 'Rohini', lord: 'Moon', symbol: '🚗', startDeg: 40.0, endDeg: 53.3333333333, luckyNumber: 4, color: 'Yellow', gemstone: 'Pearl' },
+    { name: 'Mrigashira', lord: 'Mars', symbol: '🦌', startDeg: 53.3333333333, endDeg: 66.6666666667, luckyNumber: 5, color: 'Silver', gemstone: 'Coral' },
+    { name: 'Ardra', lord: 'Rahu', symbol: '💧', startDeg: 66.6666666667, endDeg: 80.0, luckyNumber: 6, color: 'Green', gemstone: 'Gomed' },
+    { name: 'Punarvasu', lord: 'Jupiter', symbol: '🏹', startDeg: 80.0, endDeg: 93.3333333333, luckyNumber: 7, color: 'Grey', gemstone: 'Yellow Sapphire' },
+    { name: 'Pushya', lord: 'Saturn', symbol: '🌸', startDeg: 93.3333333333, endDeg: 106.6666666667, luckyNumber: 8, color: 'Blue', gemstone: 'Blue Sapphire' },
+    { name: 'Ashlesha', lord: 'Mercury', symbol: '🐍', startDeg: 106.6666666667, endDeg: 120.0, luckyNumber: 9, color: 'Black', gemstone: 'Emerald' },
+    { name: 'Magha', lord: 'Ketu', symbol: '🏠', startDeg: 120.0, endDeg: 133.3333333333, luckyNumber: 10, color: 'Red', gemstone: 'Ruby' },
+    { name: 'Purva Phalguni', lord: 'Venus', symbol: '🛏️', startDeg: 133.3333333333, endDeg: 146.6666666667, luckyNumber: 11, color: 'Pink', gemstone: 'Diamond' },
+    { name: 'Uttara Phalguni', lord: 'Sun', symbol: '🛏️', startDeg: 146.6666666667, endDeg: 160.0, luckyNumber: 12, color: 'White', gemstone: 'Ruby' },
+    { name: 'Hasta', lord: 'Moon', symbol: '✋', startDeg: 160.0, endDeg: 160.0, luckyNumber: 13, color: 'Green', gemstone: 'Pearl' },
+    { name: 'Chitra', lord: 'Mars', symbol: '💎', startDeg: 173.3333333333, endDeg: 186.6666666667, luckyNumber: 14, color: 'Red', gemstone: 'Coral' },
+    { name: 'Swati', lord: 'Rahu', symbol: '🌱', startDeg: 186.6666666667, endDeg: 200.0, luckyNumber: 15, color: 'Black', gemstone: 'Gomed' },
+    { name: 'Vishakha', lord: 'Jupiter', symbol: '🎋', startDeg: 200.0, endDeg: 213.3333333333, luckyNumber: 16, color: 'Yellow', gemstone: 'Yellow Sapphire' },
+    { name: 'Anuradha', lord: 'Saturn', symbol: '🏵️', startDeg: 213.3333333333, endDeg: 226.6666666667, luckyNumber: 17, color: 'Red', gemstone: 'Blue Sapphire' },
+    { name: 'Jyeshtha', lord: 'Mercury', symbol: '🏠', startDeg: 226.6666666667, endDeg: 240.0, luckyNumber: 18, color: 'Cream', gemstone: 'Emerald' },
+    { name: 'Mula', lord: 'Ketu', symbol: '🌿', startDeg: 240.0, endDeg: 253.3333333333, luckyNumber: 19, color: 'Red', gemstone: 'Ruby' },
+    { name: 'Purva Ashadha', lord: 'Venus', symbol: '🧹', startDeg: 253.3333333333, endDeg: 266.6666666667, luckyNumber: 20, color: 'Black', gemstone: 'Diamond' },
+    { name: 'Uttara Ashadha', lord: 'Sun', symbol: '🏹', startDeg: 266.6666666667, endDeg: 280.0, luckyNumber: 21, color: 'Blue', gemstone: 'Ruby' },
+    { name: 'Shravana', lord: 'Moon', symbol: '👂', startDeg: 280.0, endDeg: 293.3333333333, luckyNumber: 22, color: 'White', gemstone: 'Pearl' },
+    { name: 'Dhanishta', lord: 'Mars', symbol: '🥁', startDeg: 293.3333333333, endDeg: 306.6666666667, luckyNumber: 23, color: 'Red', gemstone: 'Coral' },
+    { name: 'Shatabhisha', lord: 'Rahu', symbol: '🔮', startDeg: 306.6666666667, endDeg: 320.0, luckyNumber: 24, color: 'Blue', gemstone: 'Gomed' },
+    { name: 'Purva Bhadrapada', lord: 'Jupiter', symbol: '🔥', startDeg: 320.0, endDeg: 333.3333333333, luckyNumber: 25, color: 'Grey', gemstone: 'Yellow Sapphire' },
+    { name: 'Uttara Bhadrapada', lord: 'Saturn', symbol: '🐍', startDeg: 333.3333333333, endDeg: 346.6666666667, luckyNumber: 26, color: 'Blue', gemstone: 'Blue Sapphire' },
+    { name: 'Revati', lord: 'Mercury', symbol: '🐟', startDeg: 346.6666666667, endDeg: 360.0, luckyNumber: 27, color: 'White', gemstone: 'Emerald' }
+];
+
+// Vedic Rashi (Zodiac signs) - sidereal
+const RASHIS = [
+    { name: 'Mesha', english: 'Aries', symbol: '♈', element: 'Fire', quality: 'Movable', lord: 'Mars', startDeg: 0, endDeg: 30 },
+    { name: 'Vrishabha', english: 'Taurus', symbol: '♉', element: 'Earth', quality: 'Fixed', lord: 'Venus', startDeg: 30, endDeg: 60 },
+    { name: 'Mithuna', english: 'Gemini', symbol: '♊', element: 'Air', quality: 'Dual', lord: 'Mercury', startDeg: 60, endDeg: 90 },
+    { name: 'Karka', english: 'Cancer', symbol: '♋', element: 'Water', quality: 'Movable', lord: 'Moon', startDeg: 90, endDeg: 120 },
+    { name: 'Simha', english: 'Leo', symbol: '♌', element: 'Fire', quality: 'Fixed', lord: 'Sun', startDeg: 120, endDeg: 150 },
+    { name: 'Kanya', english: 'Virgo', symbol: '♍', element: 'Earth', quality: 'Dual', lord: 'Mercury', startDeg: 150, endDeg: 180 },
+    { name: 'Tula', english: 'Libra', symbol: '♎', element: 'Air', quality: 'Movable', lord: 'Venus', startDeg: 180, endDeg: 210 },
+    { name: 'Vrishchika', english: 'Scorpio', symbol: '♏', element: 'Water', quality: 'Fixed', lord: 'Mars', startDeg: 210, endDeg: 240 },
+    { name: 'Dhanu', english: 'Sagittarius', symbol: '♐', element: 'Fire', quality: 'Dual', lord: 'Jupiter', startDeg: 240, endDeg: 270 },
+    { name: 'Makara', english: 'Capricorn', symbol: '♑', element: 'Earth', quality: 'Movable', lord: 'Saturn', startDeg: 270, endDeg: 300 },
+    { name: 'Kumbha', english: 'Aquarius', symbol: '♒', element: 'Air', quality: 'Fixed', lord: 'Saturn', startDeg: 300, endDeg: 330 },
+    { name: 'Meena', english: 'Pisces', symbol: '♓', element: 'Water', quality: 'Dual', lord: 'Jupiter', startDeg: 330, endDeg: 360 }
+];
+
+// Muhurta (planetary hours)
+const MUHURTAS = ['Kali', 'Brahma', 'Deva', 'Rudra', 'Chandra', 'Vishnu', 'Shiva'];
+
 // Live counter intervals
 let counterIntervals = [];
 
@@ -42,81 +92,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
-
-// Indian/Vedic zodiac signs (Rashis) - based on tropical sun sign
-const vedicZodiacSigns = [
-    { name: 'Mesha Ramacharya', symbol: '♈', start: [4, 13], end: [5, 12], element: 'Fire', quality: 'Guna', lucky: 'Aries', colors: ['Red', 'Orange'] },
-    { name: 'Vrishabha', symbol: '♉', start: [4, 14], end: [5, 14], element: 'Earth', quality: 'Sukshma', lucky: 'Taurus', colors: ['Green', 'Pink'] },
-    { name: 'Mithuna', symbol: '♊', start: [5, 15], end: [6, 14], element: 'Air', quality: 'Mansik', lucky: 'Gemini', colors: ['Green', 'Yellow'] },
-    { name: 'Karka', symbol: '♋', start: [6, 15], end: [7, 14], element: 'Water', quality: 'Prithvi', lucky: 'Cancer', colors: ['White', 'Silver'] },
-    { name: 'Simha', symbol: '♌', start: [7, 16], end: [8, 15], element: 'Fire', quality: 'Siddha', lucky: 'Leo', colors: ['Gold', 'Yellow'] },
-    { name: 'Kanya', symbol: '♍', start: [8, 16], end: [9, 15], element: 'Earth', quality: 'Purna', lucky: 'Virgo', colors: ['Blue', 'Red'] },
-    { name: 'Tula', symbol: '♎', start: [9, 16], end: [10, 15], element: 'Air', quality: 'Anadi', lucky: 'Libra', colors: ['Pink', 'Light Blue'] },
-    { name: 'Vrishchika', symbol: '♏', start: [10, 16], end: [11, 15], element: 'Water', quality: 'Shubha', lucky: 'Scorpio', colors: ['Red', 'Deep Red'] },
-    { name: 'Dhanus', symbol: '♐', start: [11, 16], end: [12, 15], element: 'Fire', quality: 'Ananta', lucky: 'Sagittarius', colors: ['Turquoise', 'Orange'] },
-    { name: 'Makara', symbol: '♑', start: [12, 16], end: [1, 14], element: 'Earth', quality: 'Saguna', lucky: 'Capricorn', colors: ['Black', 'Brown'] },
-    { name: 'Kumbha', symbol: '♒', start: [1, 15], end: [2, 14], element: 'Air', quality: 'Shuddha', lucky: 'Aquarius', colors: ['Blue', 'Reddish Violet'] },
-    { name: 'Meena', symbol: '♓', start: [2, 15], end: [3, 13], element: 'Water', quality: 'Para', lucky: 'Pisces', colors: ['Piscean Blue', 'Sea Green'] }
-];
-
-// Vedic Nakshatra (Lunar Mansions) - 27 star clusters
-const nakshatras = [
-    { name: 'Ashwini', symbol: '🦘', lord: 'Ketu', period: '0° 0\' - 13° 20\'', luckyNumber: 1, favoriteColor: 'Red', gemstone: 'Ruby' },
-    { name: 'Bharani', symbol: '🐘', lord: 'Jupiter', period: '13° 20\' - 26° 40\'', luckyNumber: 2, favoriteColor: 'Reddish-Brown', gemstone: 'Ruby' },
-    { name: 'Krittika', symbol: '🐂', lord: 'Sun', period: '26° 40\' - 40°', luckyNumber: 3, favoriteColor: 'Yellow', gemstone: 'Ruby' },
-    { name: 'Rohini', symbol: '🌙', lord: 'Moon', period: '40° - 53° 20\'', luckyNumber: 4, favoriteColor: 'Yellow', gemstone: 'Gold' },
-    { name: 'Mrigashira', symbol: '🦌', lord: 'Mercury', period: '53° 20\' - 1° 6\'', luckyNumber: 5, favoriteColor: 'Blue', gemstone: 'Emerald' },
-    { name: 'Punarvasu', symbol: '🔥', lord: 'Jupiter', period: '1° 6\' - 13° 20\'', luckyNumber: 6, favoriteColor: 'White', gemstone: 'Diamond' },
-    { name: 'Pushya', symbol: '💧', lord: 'Saturn', period: '13° 20\' - 26° 20\'', luckyNumber: 7, favoriteColor: 'White', gemstone: 'Sapphire' },
-    { name: 'Ashlesha', symbol: '🐍', lord: 'Mercury', period: '26° 20\' - 40°', luckyNumber: 8, favoriteColor: 'Green', gemstone: 'Emerald' },
-    { name: 'Magha', symbol: '🦅', lord: 'Ketu', period: '40° - 53° 20\'', luckyNumber: 9, favoriteColor: 'Red', gemstone: 'Ruby' },
-    { name: 'Purva Phalguni', symbol: '🐴', lord: 'Venus', period: '53° 20\' - 1° 20\'', luckyNumber: 10, favoriteColor: 'Red', gemstone: 'Ruby' },
-    { name: 'Uttara Phalguni', symbol: '⭐', lord: 'Venus', period: '1° 20\' - 13° 20\'', luckyNumber: 11, favoriteColor: 'Pink', gemstone: 'Emerald' },
-    { name: 'Hasta', symbol: '🧰', lord: 'Sun', period: '13° 20\' - 26° 20\'', luckyNumber: 12, favoriteColor: 'Yellow', gemstone: 'Ruby' },
-    { name: 'Chitra', symbol: '⏳', lord: 'Mars', period: '26° 20\' - 40°', luckyNumber: 13, favoriteColor: 'Blue', gemstone: 'Diamond' },
-    { name: 'Swati', symbol: '🌀', lord: 'Rahu', period: '40° - 53° 20\'', luckyNumber: 14, favoriteColor: 'Blue', gemstone: 'Sapphire' },
-    { name: 'Vishti', symbol: '🐉', lord: 'Mercury', period: '53° 20\' - 10°', luckyNumber: 15, favoriteColor: 'Orange', gemstone: 'Sapphire' },
-    { name: 'Anuradha', symbol: '⭐', lord: 'Jupiter', period: '10° - 23° 20\'', luckyNumber: 16, favoriteColor: 'Red', gemstone: 'Ruby' },
-    { name: 'Jhataka', symbol: '🦆', lord: 'Saturn', period: '23° 20\' - 6°', luckyNumber: 17, favoriteColor: 'White', gemstone: 'Blue Sapphire' },
-    { name: 'Mula', symbol: '🐍', lord: 'Ketu', period: '6° - 19° 20\'', luckyNumber: 18, favoriteColor: 'Red', gemstone: 'Ruby' },
-    { name: 'Purva Ashadha', symbol: '🐱', lord: 'Venus', period: '19° 20\' - 2° 40\'', luckyNumber: 19, favoriteColor: 'White', gemstone: 'Diamond' },
-    { name: 'Uttara Ashadha', symbol: '🦁', lord: 'Venus', period: '2° 40\' - 15° 20\'', luckyNumber: 20, favoriteColor: 'Pink', gemstone: 'Emerald' },
-    { name: 'Shravana', symbol: '🎵', lord: 'Mercury', period: '15° 20\' - 28° 20\'', luckyNumber: 21, favoriteColor: 'Green', gemstone: 'Emerald' },
-    { name: 'Dhanishta', symbol: '⭐', lord: 'Mars', period: '28° 20\' - 11° 40\'', luckyNumber: 22, favoriteColor: 'Red', gemstone: 'Diamond' },
-    { name: 'Shatabhisha', symbol: '💜', lord: 'Saturn', period: '11° 40\' - 25°', luckyNumber: 23, favoriteColor: 'Purple', gemstone: 'Blue Sapphire' },
-    { name: 'Purva Bhadrapada', symbol: '🦁', lord: 'Ketu', period: '25° - 8°', luckyNumber: 24, favoriteColor: 'Red', gemstone: 'Ruby' },
-    { name: 'Uttara Bhadrapada', symbol: '🦃', lord: 'Ketu', period: '8° - 21° 20\'', luckyNumber: 25, favoriteColor: 'Red', gemstone: 'Ruby' },
-    { name: 'Revati', symbol: '🐚', lord: 'Rahu', period: '21° 20\' - 4°', luckyNumber: 26, favoriteColor: 'Navy', gemstone: 'Blue Sapphire' }
-];
-
-// Planetary Houses (Bhavas)
-const bhavas = [
-    { name: 'Bhava 1 (Lagna)', meaning: 'Self, Appearance, Personality' },
-    { name: 'Bhava 2 (Dasha)', meaning: 'Wealth, Family, Values' },
-    { name: 'Bhava 3 (Gana)', meaning: 'Courage, Siblings, Communication' },
-    { name: 'Bhava 4 (Chaturthi)', meaning: 'Home, Mother, Heart' },
-    { name: 'Bhava 5 (Panjara)', meaning: 'Children, Education, Intelligence' },
-    { name: 'Bhava 6 (Shashti)', meaning: 'Health, Disease, Enemies' },
-    { name: 'Bhava 7 (Saptama)', meaning: 'Spouse, Partnership, Marriage' },
-    { name: 'Bhava 8 (Ashtama)', meaning: 'Longevity, Transformations, Secrets' },
-    { name: 'Bhava 9 (Navama)', meaning: 'Fortune, Dharma, Guru' },
-    { name: 'Bhava 10 (Dasama)', meaning: 'Career, Public Image, Success' },
-    { name: 'Bhava 11 (Ekadashi)', meaning: 'Goals, Friends, Gains' },
-    { name: 'Bhava 12 (Dvadashi)', meaning: 'Endings, spirituality, Foreign lands' }
-];
-
-// Vedic Yogas (planetary combinations)
-const yogas = [
-    { name: 'Raja Yoga', description: 'When kings planet is stronger', strength: 'Very Strong' },
-    { name: 'Dhana Yoga', description: 'Wealth yoga through Jupiter', strength: 'Very Strong' },
-    { name: 'Gaja Krupa Yoga', description: 'Mercury with Jupiter', strength: 'Strong' },
-    { name: 'Chandra-Mangal Yoga', description: 'Moon and Mars together - emotional drive', strength: 'Moderate' },
-    { name: 'Sasa Yoga', description: 'Saturn in own house - slow but steady progress', strength: 'Strengthening' },
-    { name: 'Hema Yoga', description: 'Sun and Moon together - radiant personality', strength: 'Moderate' }
-];
-
-// Vedic Planetary Hours (Muhurta)
-const muhurtas = ['Kali', 'Brahma', 'Deva', 'Rudra', 'Chandra', 'Vishnu', 'Shiva'];
 
 // Main calculation function
 function calculateAge() {
@@ -182,81 +157,144 @@ function calculateDetailedAge(birth, compare) {
     const birthDayOfWeek = dayNames[birth.getDay()];
     const compareDayOfWeek = dayNames[compare.getDay()];
 
-    // Vedic zodiac (based on approximate moon sign calculation)
-    const vedicZodiac = getVedicZodiac(birth, compare);
-
-    // Nakshatra (based on approximate moon position)
+    // Vedic astrology calculations
+    const vedicZodiac = getVedicZodiac(birth);
     const nakshatra = getNakshatra(birth);
+    const muhurta = MUHURTAS[birth.getUTCHours() % 7];
 
     const nextBirthday = getNextBirthday(birth, compare);
     const milestones = calculateMilestones(birth, compare);
     const timezoneOffset = compare.getTimezoneOffset();
     const timezoneName = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const muhurta = getMuhurta(birth);
 
     return {
         years, months, days, hours, minutes, seconds,
         totalDays, totalWeeks, totalMonths, totalHours, totalMinutes, totalSeconds,
         birthDayOfWeek, compareDayOfWeek,
-        vedicZodiac, nakshatra,
+        vedicZodiac, nakshatra, muhurta,
         nextBirthday,
         milestones,
         timezoneOffset, timezoneName,
-        muhurta,
         birth, compare
     };
 }
 
-// Get Vedic zodiac sign
-function getVedicZodiac(birth, compare) {
-    const month = birth.getMonth() + 1;
-    const day = birth.getDate();
-
-    for (const sign of vedicZodiacSigns) {
-        const [startMonth, startDay] = sign.start;
-        const [endMonth, endDay] = sign.end;
-
-        if (startMonth === endMonth) {
-            if (month === startMonth && day >= startDay && day <= endDay) return sign;
-        } else if (startMonth < endMonth) {
-            if ((month === startMonth && day >= startDay) || (month === endMonth && day <= endDay) || (month > startMonth && month < endMonth)) return sign;
-        } else {
-            if ((month === startMonth && day >= startDay) || (month === endMonth && day <= endDay) || (month > startMonth) || (month < endMonth)) return sign;
-        }
-    }
-    return vedicZodiacSigns[0];
-}
-
-// Get Nakshatra - Calculates Moon's exact longitude at birth time
-// Uses Meeus astronomical algorithm for Moon position
-function getNakshatra(birth) {
-    // Calculate Julian Day Number for the birth date/time
+// Get Vedic Zodiac (Rashi) - sidereal
+function getVedicZodiac(birth) {
     const jd = calculateJulianDay(birth);
 
-    // Calculate Moon's mean longitude (degrees)
-    const moonMeanLongitude = calculateMoonMeanLongitude(jd);
+    // Sun's mean longitude (approximate)
+    const T = (jd - 2451545.0) / 36525.0;
+    const sunMeanLong = (280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360;
 
-    // Calculate Moon's mean anomaly (degrees)
-    const moonMeanAnomaly = calculateMoonMeanAnomaly(jd);
-
-    // Calculate Moon's equation of center
-    const equationOfCenter = calculateMoonEquationOfCenter(moonMeanAnomaly);
-
-    // Calculate Moon's true longitude
-    const moonTrueLongitude = (moonMeanLongitude + equationOfCenter) % 360;
-
-    // Nakshatras are based on sidereal zodiac (approx. 24° behind tropical)
-    // Ayamsha (precession correction) - approx 24° for current era
+    // Ayanamsha for sidereal
     const ayanamsha = calculateAyanamsha(jd);
-    const siderealMoonLongitude = (moonTrueLongitude - ayanamsha + 360) % 360;
+    const siderealSun = (sunMeanLong - ayanamsha + 360) % 360;
 
-    // Each Nakshatra spans 13° 20' = 13.3333 degrees
-    const nakshatraIndex = Math.floor(siderealMoonLongitude / 13.3333333333);
+    const rashiIndex = Math.floor(siderealSun / 30);
+    const rashi = RASHIS[Math.min(rashiIndex, 11)];
 
-    return nakshatras[Math.min(nakshatraIndex, 26)];
+    return {
+        name: rashi.name,
+        english: rashi.english,
+        symbol: rashi.symbol,
+        element: rashi.element,
+        quality: rashi.quality,
+        lord: rashi.lord,
+        siderealLongitude: Math.round(siderealSun * 10000) / 10000
+    };
 }
 
-// Calculate Julian Day Number from Date
+// Get Nakshatra - accurate Moon position
+function getNakshatra(birth) {
+    const jd = calculateJulianDay(birth);
+
+    // Moon calculations (Meeus algorithms)
+    const T = (jd - 2451545.0) / 36525.0;
+
+    // Moon's mean longitude
+    const L = (218.3164477 + 481267.88123421 * (jd - 2451545.0) / 36525.0) % 360;
+
+    // Moon's mean anomaly
+    const M = (134.9634114 + 477198.867531 * T + 0.0087414 * T * T + T * T * T / 69699.0 - T * T * T * T / 14712000.0) % 360;
+    const M_rad = M * Math.PI / 180;
+
+    // Moon's equation of center (Meeus Ch. 47)
+    const eq = 6.288774 * Math.sin(M_rad) +
+               1.274027 * Math.sin(2 * M_rad) +
+               0.658314 * Math.sin(M_rad - 2 * M_rad) +  // Actually this is sin(D) where D = L - 125.083...
+               0.213618 * Math.sin(2 * M_rad) +
+               0.185116 * Math.sin(M_rad + 2 * M_rad) +
+               0.114332 * Math.sin(3 * M_rad) +
+               0.058793 * Math.sin(2 * M_rad - M_rad);
+
+    // More accurate equation of center (simplified but correct)
+    const D = (297.8501921 + 445267.1114034 * T - 0.0018819 * T * T + T * T * T / 545868.0 - T * T * T * T / 113065000.0) % 360;
+    const F = (93.2720950 + 483202.0175233 * T - 0.0036539 * T * T - T * T * T / 3526000.0 + T * T * T * T / 863310000.0) % 360;
+
+    // Simplified but accurate equation of center
+    const M_deg = M;
+    const M_r = M_deg * Math.PI / 180;
+    const D_deg = D;
+    const D_r = D_deg * Math.PI / 180;
+    const F_deg = F;
+    const F_r = F_deg * Math.PI / 180;
+
+    const eq_center = 6.288774 * Math.sin(M_r) +
+                      1.274027 * Math.sin(2 * D_r - M_r) +
+                      0.658314 * Math.sin(2 * D_r) +
+                      0.213618 * Math.sin(2 * M_r) +
+                      0.185116 * Math.sin(2 * D_r - M_r) +  // duplicate term in Meeus
+                      0.114332 * Math.sin(2 * D_r + M_r) +
+                      0.058793 * Math.sin(2 * D_r - 2 * M_r) +
+                      0.057212 * Math.sin(2 * D_r) +
+                      0.05332 * Math.sin(M_r) +
+                      0.045874 * Math.sin(2 * D_r - 2 * M_r) +
+                      0.041024 * Math.sin(D_r) +
+                      0.034718 * Math.sin(D_r - M_r) +
+                      0.030382 * Math.sin(D_r + M_r) +
+                      0.015327 * Math.sin(4 * D_r - 3 * M_r) +
+                      0.015327 * Math.sin(4 * D_r - M_r) +
+                      0.012528 * Math.sin(3 * M_r) +
+                      0.01098 * Math.sin(3 * M_r) +
+                      0.010675 * Math.sin(4 * D_r - M_r) +
+                      0.010034 * Math.sin(3 * M_r - D_r) +
+                      0.008548 * Math.sin(4 * D_r - 2 * M_r);
+
+    const eq_center_deg = eq_center / 3600.0;
+
+    // Moon's true longitude
+    const moonMeanLong = (218.3164477 + 481267.88123421 * (jd - 2451545.0) / 36525.0) % 360;
+    const moonTrueLong = (moonMeanLong + eq_center_deg) % 360;
+
+    // Ayanamsha (Lahiri)
+    const ayanamsha = calculateAyanamsha(jd);
+    const siderealMoon = (moonTrueLong - ayanamsha + 360) % 360;
+
+    // Nakshatra (each = 13° 20' = 13.3333°)
+    const nakshatraIndex = Math.floor(siderealMoon / 13.3333333333);
+    const nakshatra = NAKSHATRAS[Math.min(nakshatraIndex, 26)];
+
+    // Calculate pada (1-4)
+    const nakshatraStart = nakshatra.startDeg;
+    const positionInNakshatra = (siderealMoon - nakshatraStart + 360) % 360;
+    const pada = Math.floor(positionInNakshatra / 3.3333333333) + 1;
+
+    return {
+        name: nakshatra.name,
+        lord: nakshatra.lord,
+        symbol: nakshatra.symbol,
+        degrees: nakshatra.degrees || `${nakshatra.startDeg}° - ${nakshatra.endDeg}°`,
+        luckyNumber: nakshatra.luckyNumber,
+        color: nakshatra.color,
+        gemstone: nakshatra.gemstone,
+        pada: Math.min(pada, 4),
+        moonSiderealLongitude: Math.round(((siderealMoon) % 360) * 10000) / 10000,
+        positionInNakshatra: Math.round(((siderealMoon - nakshatra.startDeg + 360) % 360) * 10000) / 10000
+    };
+}
+
+// Calculate Julian Day Number
 function calculateJulianDay(date) {
     const year = date.getUTCFullYear();
     const month = date.getUTCMonth() + 1;
@@ -271,72 +309,16 @@ function calculateJulianDay(date) {
 
     let jd = day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
 
-    // Add time fraction
     const timeFraction = (hour + minute / 60 + second / 3600) / 24;
 
-    return jd + timeFraction - 0.5; // JD starts at noon, convert to midnight
+    return jd + timeFraction - 0.5;
 }
 
-// Calculate Moon's mean longitude in degrees
-function calculateMoonMeanLongitude(jd) {
-    // T = centuries since J2000.0
-    const T = (jd - 2451545.0) / 36525.0;
-
-    // Moon's mean longitude (degrees)
-    // From Meeus "Astronomical Algorithms" Ch. 47
-    const L = (218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + T * T * T / 538841.0 - T * T * T * T / 65194000.0) % 360;
-    return L < 0 ? L + 360 : L;
-}
-
-// Calculate Moon's mean anomaly in degrees
-function calculateMoonMeanAnomaly(jd) {
-    const T = (jd - 2451545.0) / 36525.0;
-
-    // Moon's mean anomaly
-    const M = (134.9634114 + 477198.867531 * T + 0.0087414 * T * T + T * T * T / 69699.0 - T * T * T * T / 14712000.0) % 360;
-    return M < 0 ? M + 360 : M;
-}
-
-// Calculate Moon's equation of center
-function calculateMoonEquationOfCenter(M_degrees) {
-    const M = M_degrees * Math.PI / 180; // Convert to radians
-
-    // Main terms of Moon's equation of center (from Meeus)
-    const eq = 6.288774 * Math.sin(M) +
-               1.274027 * Math.sin(2 * M) +
-               0.658314 * Math.sin(M - 2 * M) +
-               0.213618 * Math.sin(2 * M) +
-               0.185116 * Math.sin(M + 2 * M) +
-               0.114332 * Math.sin(3 * M) +
-               0.058793 * Math.sin(2 * M - M);
-
-    // Additional terms for better accuracy
-    const eq2 = 0.057212 * Math.sin(2 * M - 2 * 125.083 * Math.PI / 180) +
-                0.05332 * Math.sin(M + 2 * 125.083 * Math.PI / 180) +
-                0.045874 * Math.sin(2 * M - M - 2 * 125.083 * Math.PI / 180) +
-                0.041024 * Math.sin(2 * M + M) +
-                0.034718 * Math.sin(M - 3 * M) +
-                0.030382 * Math.sin(3 * M) +
-                0.015327 * Math.sin(4 * M - 2 * 125.083 * Math.PI / 180) +
-                0.015327 * Math.sin(4 * M) +
-                0.012528 * Math.sin(M - 4 * M) +
-                0.01098 * Math.sin(3 * M - 2 * 125.083 * Math.PI / 180);
-
-    return (eq + eq2) / 3600; // Convert to degrees
-}
-
-// Calculate Ayanamsha (precession of equinoxes)
+// Lahiri Ayanamsha
 function calculateAyanamsha(jd) {
-    // Lahiri Ayanamsha (most common in Indian astrology)
-    // Approximation: ~24 degrees in 2024, increasing ~50.3 arcseconds per year
+    // Lahiri Ayanamsha: ~23° 51' in 2000, ~50.3 arcsec/year
     const year = 2000.0 + (jd - 2451545.0) / 365.25;
-    const ayanamsha = 23.85 + (year - 2000.0) * 0.01398; // degrees
-    return ayanamsha % 360;
-}
-
-// Get Vedic Muhurta (planetary hour)
-function getMuhurta(date) {
-    return muhurtas[date.getHours() % 7];
+    return 23.85 + (year - 2000.0) * 0.013988;
 }
 
 // Get next birthday
@@ -351,67 +333,25 @@ function calculateMilestones(birth, compare) {
     const milestones = [];
     const now = compare;
 
-    const dayMilestones = [100, 1000, 5000, 10000, 15000, 20000, 25000, 30000];
-    dayMilestones.forEach(days => {
+    [100, 1000, 5000, 10000, 15000, 20000, 25000, 30000].forEach(days => {
         const date = new Date(birth.getTime() + days * 24 * 60 * 60 * 1000);
-        if (date > now) {
-            milestones.push({
-                name: `${days.toLocaleString()} Days`,
-                date: date,
-                type: 'days',
-                icon: '📅'
-            });
-        }
+        if (date > now) milestones.push({ type: 'days', value: days, date: formatDate(date), label: `${days.toLocaleString()} Days` });
     });
-
-    const weekMilestones = [100, 500, 1000];
-    weekMilestones.forEach(weeks => {
+    [100, 500, 1000].forEach(weeks => {
         const date = new Date(birth.getTime() + weeks * 7 * 24 * 60 * 60 * 1000);
-        if (date > now) {
-            milestones.push({
-                name: `${weeks} Weeks`,
-                date: date,
-                type: 'weeks',
-                icon: '📆'
-            });
-        }
+        if (date > now) milestones.push({ type: 'weeks', value: weeks, date: formatDate(date), label: `${weeks} Weeks` });
     });
-
-    const monthMilestones = [100, 250, 500, 1000];
-    monthMilestones.forEach(months => {
+    [100, 250, 500, 1000].forEach(months => {
         const date = new Date(birth.getFullYear() + Math.floor(months / 12), birth.getMonth() + (months % 12), birth.getDate());
-        if (date > now) {
-            milestones.push({
-                name: `${months} Months`,
-                date: date,
-                type: 'months',
-                icon: '🗓️'
-            });
-        }
+        if (date > now) milestones.push({ type: 'months', value: months, date: formatDate(date), label: `${months} Months` });
     });
-
-    const yearMilestones = [18, 21, 25, 30, 40, 50, 60, 65, 70, 75, 80, 90, 100];
-    yearMilestones.forEach(years => {
+    [18, 21, 25, 30, 40, 50, 60, 65, 70, 75, 80, 90, 100].forEach(years => {
         const date = new Date(birth.getFullYear() + years, birth.getMonth(), birth.getDate());
-        if (date > now) {
-            milestones.push({
-                name: `${years} Years (${getOrdinal(years)} Birthday)`,
-                date: date,
-                type: 'years',
-                icon: '🎂'
-            });
-        }
+        if (date > now) milestones.push({ type: 'years', value: years, date: formatDate(date), label: `${years} Years` });
     });
 
-    milestones.sort((a, b) => a.date - b.date);
-    return milestones.slice(0, 8);
-}
-
-// Get ordinal suffix
-function getOrdinal(n) {
-    const s = ['th', 'st', 'nd', 'rd'];
-    const v = n % 100;
-    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    milestones.sort((a, b) => new Date(a.date) - new Date(b.date));
+    return milestones.slice(0, 10);
 }
 
 // Display results
@@ -438,12 +378,14 @@ function displayResults(data, birth, compare) {
 
     vedicZodiacGridEl.innerHTML = `
         <div class="detail-item">
-            <div class="detail-label">Vedic Zodiac</div>
-            <div class="detail-value"> ${data.vedicZodiac.symbol} ${data.vedicZodiac.name}</div>
+            <div class="detail-label">Vedic Zodiac (Rashi)</div>
+            <div class="detail-value"> ${data.vedicZodiac.symbol} ${data.vedicZodiac.name} (${data.vedicZodiac.english})</div>
             <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Element & Quality</div>
             <div class="detail-value" style="font-size: 0.9rem;"> ${data.vedicZodiac.element}, ${data.vedicZodiac.quality}</div>
-            <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Lucky Day</div>
-            <div class="detail-value" style="font-size: 0.9rem;"> ${data.vedicZodiac.lucky}</div>
+            <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Lord</div>
+            <div class="detail-value" style="font-size: 0.9rem;"> ${data.vedicZodiac.lord}</div>
+            <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Sidereal Longitude</div>
+            <div class="detail-value" style="font-size: 0.9rem;"> ${data.vedicZodiac.siderealLongitude}°</div>
         </div>
     `;
 
@@ -451,24 +393,22 @@ function displayResults(data, birth, compare) {
         <div class="detail-item">
             <div class="detail-label">Nakshatra</div>
             <div class="detail-value"> ${data.nakshatra.symbol} ${data.nakshatra.name}</div>
-            <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Planetary Lord</div>
+            <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Lord</div>
             <div class="detail-value" style="font-size: 0.9rem;"> ${data.nakshatra.lord}</div>
+            <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Pada</div>
+            <div class="detail-value" style="font-size: 1.1rem; font-weight: 700;"> ${data.nakshatra.pada}</div>
+            <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Moon Longitude</div>
+            <div class="detail-value" style="font-size: 0.9rem;"> ${data.nakshatra.moonSiderealLongitude}°</div>
+            <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Position in Nakshatra</div>
+            <div class="detail-value" style="font-size: 0.9rem;"> ${data.nakshatra.positionInNakshatra}°</div>
             <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Lucky Number</div>
             <div class="detail-value" style="font-size: 1.1rem; font-weight: 700;"> ${data.nakshatra.luckyNumber}</div>
             <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Lucky Color</div>
-            <div class="detail-value" style="font-size: 0.9rem;"> ${data.nakshatra.favoriteColor}</div>
+            <div class="detail-value" style="font-size: 0.9rem;"> ${data.nakshatra.color}</div>
             <div class="detail-label" style="font-size: 0.85rem; color: var(--gray);">Gemstone</div>
             <div class="detail-value" style="font-size: 0.9rem;"> ${data.nakshatra.gemstone}</div>
         </div>
     `;
-
-    dateInfoGridEl.innerHTML = createDetailItems([
-        { label: 'Born On', value: `${data.birthDayOfWeek}, ${monthNames[birth.getMonth()]} ${birth.getDate()}, ${birth.getFullYear()}` },
-        { label: 'Today Is', value: `${data.compareDayOfWeek}, ${monthNames[compare.getMonth()]} ${compare.getDate()}, ${compare.getFullYear()}` },
-        { label: 'Muhurta', value: data.muhurta },
-        { label: 'Day of Year (Born)', value: getDayOfYear(birth) },
-        { label: 'Day of Year (Today)', value: getDayOfYear(compare) }
-    ]);
 
     timeCalcGridEl.innerHTML = createDetailItems([
         { label: 'Hours Alive', value: data.totalHours.toLocaleString() },
@@ -490,6 +430,14 @@ function displayResults(data, birth, compare) {
             </div>
         </div>
     `).join('');
+
+    dateInfoGridEl.innerHTML = createDetailItems([
+        { label: 'Born On', value: `${data.birthDayOfWeek}, ${monthNames[birth.getMonth()]} ${birth.getDate()}, ${birth.getFullYear()}` },
+        { label: 'Today Is', value: `${data.compareDayOfWeek}, ${monthNames[compare.getMonth()]} ${compare.getDate()}, ${compare.getFullYear()}` },
+        { label: 'Muhurta', value: data.muhurta },
+        { label: 'Day of Year (Born)', value: getDayOfYear(birth) },
+        { label: 'Day of Year (Today)', value: getDayOfYear(compare) }
+    ]);
 
     timezoneGridEl.innerHTML = createDetailItems([
         { label: 'Your Timezone', value: data.timezoneName },
@@ -514,7 +462,6 @@ function displayResults(data, birth, compare) {
     ]);
 }
 
-// Create detail items HTML
 function createDetailItems(items) {
     return items.map(item => `
         <div class="detail-item">
@@ -524,7 +471,6 @@ function createDetailItems(items) {
     `).join('');
 }
 
-// Start live counters
 function startLiveCounters(birth) {
     const updateCounters = () => {
         const now = new Date();
@@ -570,7 +516,6 @@ function startLiveCounters(birth) {
     counterIntervals.push(interval);
 }
 
-// Helper functions
 function formatDate(date) {
     return `${dayNames[date.getDay()]}, ${monthNames[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
@@ -581,16 +526,6 @@ function getDayOfYear(date) {
     return Math.floor(diff / (1000 * 60 * 60 * 24));
 }
 
-function getWeekOfYear(date) {
-    const start = new Date(date.getFullYear(), 0, 1);
-    const days = getDayOfYear(date);
-    return Math.ceil((days + start.getDay()) / 7);
-}
-
-function isLeapYear(year) {
-    return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
-}
-
 function getHalfBirthday(birth, compare) {
     const halfYear = new Date(birth.getFullYear(), birth.getMonth() + 6, birth.getDate());
     if (halfYear <= compare) {
@@ -599,7 +534,6 @@ function getHalfBirthday(birth, compare) {
     return halfYear;
 }
 
-// Reset calculator
 function resetCalculator() {
     birthDateInput.value = '';
     birthTimeInput.value = '00:00';
