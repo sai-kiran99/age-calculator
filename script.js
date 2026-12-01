@@ -130,7 +130,17 @@ function calculateAge() {
 function calculateDetailedAge(birthLocal, compareLocal, lat, lon, birthUTC, compareUTC) {
     // Use provided UTC dates (already converted from IST in calculateAge)
 
+    // DEBUG: Log birth UTC
+    console.log('=== DEBUG calculateDetailedAge ===');
+    console.log('Birth UTC:', birthUTC.toISOString());
+    console.log('Birth Local:', birthLocal.toISOString());
+    console.log('Compare UTC:', compareUTC.toISOString());
+    console.log('Compare Local:', compareLocal.toISOString());
+    console.log('Lat/Lon:', lat, lon);
+    console.log('IST Offset used:', 330, 'minutes');
+
     const diffMs = compareUTC - birthUTC;
+    console.log('Diff (ms):', diffMs, 'Diff (days):', diffMs / 86400000);
 
     let years = compareUTC.getUTCFullYear() - birthUTC.getUTCFullYear();
     let months = compareUTC.getUTCMonth() - birthUTC.getUTCMonth();
@@ -226,12 +236,15 @@ function siderealSun(jd) {
 // ---------- MOON (Meeus / Swiss Ephemeris style) ----------
 function moonCalculations(jd) {
     const T = (jd - 2451545.0) / 36525.0;
+    console.log('T (centuries since J2000):', T);
 
     // Moon's mean longitude (L)
     const L = (218.3164477 + 481267.88123421 * T - 0.0015786 * T * T + T * T * T / 538841.0 - T * T * T * T / 65194000.0) % 360;
+    console.log('Moon Mean Longitude (L):', L);
 
     // Moon's mean anomaly (M)
     const M = (134.9634114 + 477198.867531 * T + 0.0087414 * T * T + T * T * T / 69699.0 - T * T * T * T / 14712000.0) % 360;
+    console.log('Moon Mean Anomaly (M):', M);
 
     // Moon's argument of latitude (F)
     const F = (93.2720950 + 483202.0175233 * T - 0.0036539 * T * T - T * T * T / 3526000.0 + T * T * T * T / 863310000.0) % 360;
@@ -267,13 +280,17 @@ function moonCalculations(jd) {
                0.008548 * Math.sin(4 * D * Math.PI / 180 - 2 * M * Math.PI / 180);
 
     const eq_deg = eq / 3600.0;
+console.log('Equation of center (deg):', eq_deg);
 
     // Moon's true longitude (tropical)
     const moonTrueTropical = (L + eq + 360) % 360;
+    console.log('Moon True Tropical:', moonTrueTropical);
 
     // Sidereal Moon longitude
     const ayan = ayanamsha(jd);
+    console.log('Ayanamsha:', ayan);
     const moonSidereal = (moonTrueTropical - ayan + 360) % 360;
+    console.log('Moon Sidereal Final:', moonSidereal);
 
     return moonSidereal;
 }
@@ -357,7 +374,9 @@ function moonSidereal(jd) {
 function getRashi(birthUTC) {
     const jd = julianDay(birthUTC);
     const moonSid = moonCalculations(jd);
+    console.log('Rashi - Moon Sidereal:', moonSid);
     const idx = Math.floor(moonSid / 30);
+    console.log('Rashi Index:', idx);
     const r = RASHIS[Math.min(idx, 11)];
     return { name: r.name, eng: r.eng, sym: r.sym, el: r.el, q: r.q, ld: r.ld, siderealLon: Math.round(moonSid * 10000) / 10000 };
 }
@@ -365,8 +384,11 @@ function getRashi(birthUTC) {
 // ---------- NAKSHATRA ----------
 function getNakshatra(birthUTC) {
     const jd = julianDay(birthUTC);
+    console.log('Julian Day:', jd);
     const moonSid = moonCalculations(jd);
+    console.log('Moon Sidereal Longitude:', moonSid);
     const idx = Math.floor(moonSid / 13.333333333333334);
+    console.log('Nakshatra Index:', idx);
     const n = NAKSHATRAS[Math.min(idx, 26)];
     const start = n.start || (Math.floor(moonSid / 13.333333333333334) * 13.333333333333334);
     const posInNak = (moonSid - start + 360) % 360;
